@@ -70,7 +70,6 @@ body_add_par(
       image_scale("850x") %>%
       image_append()
     doc <- doc %>%
-
       body_add_img(src = wd_scatter_plot_path[2], width = 6, height = 3.8, style = "Style Caption + Centered")
     # Further processing for the plot if needed
   }
