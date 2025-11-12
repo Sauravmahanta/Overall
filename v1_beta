@@ -1,0 +1,80 @@
+body_add_par(
+      paste0("Wind Pioneers has performed a rigorous analysis of the ", mea, " wind data at the ", mast_name, " system."),
+      style = "Normal"
+    ) 
+  
+  sentence_lines <- unlist(strsplit(sentence, "\n")) 
+  
+  for (line in sentence_lines) {
+    if (nchar(trimws(line)) > 0) {  # Avoid blank lines
+      doc <- doc %>%
+        body_add_par(line, style = "Normal")
+    }
+  }
+  
+  
+  
+  tryCatch({
+    
+    if(length(ws_scatter_plot_path) == 1){
+      # Add the processed image to the Word document with default width/height or specify as needed
+      doc <- doc %>%
+        body_add_img(src = ws_scatter_plot_path[1], width = 6, height = 3.8, style = "Style Caption + Centered")
+    } else{
+      
+      image_read(ws_scatter_plot_path[1])-> plot_ws1
+      plot_ws1 %>%
+        image_scale("850x") %>%  # Corrected placement of image_scale
+        image_append()
+      doc <- doc %>%
+        body_add_img(src = ws_scatter_plot_path[1], width = 6, height = 3.8, style = "Style Caption + Centered")
+    }
+    
+  }, error =  function(e){
+    "error_plot.png" %>%
+      include_graphics()
+  })
+  
+  if(length(ws_scatter_plot_path) >= 2){
+    # 1 plot
+    image_read(ws_scatter_plot_path[2]) %>%
+      image_scale("850x") %>%
+      image_append()
+    doc <- doc %>%
+      body_add_img(src = ws_scatter_plot_path[2], width = 6, height = 3.8, style = "Style Caption + Centered")
+  }
+  
+  try({
+    
+    if(length(wd_scatter_plot_path) == 1){
+      # 1 plot
+      image_read(wd_scatter_plot_path[1])%>%
+        image_scale("850x") %>%
+        image_append()
+      doc <- doc %>%
+        body_add_img(src = wd_scatter_plot_path[1], width = 6, height = 3.8, style = "Style Caption + Centered")
+    } else{
+      image_read(wd_scatter_plot_path[1])->plot_wd1
+      plot_wd1 %>%
+        image_scale("850x") %>%
+        image_append()
+      doc <- doc %>%
+        body_add_img(src = wd_scatter_plot_path[1], width = 6, height = 3.8, style = "Style Caption + Centered")
+    }
+    
+  },silent = TRUE)
+  
+  if (length(wd_scatter_plot_path) >= 2) {
+    # 1 plot
+    image_read(wd_scatter_plot_path[2]) %>%
+      image_scale("850x") %>%
+      image_append()
+    doc <- doc %>%
+
+      body_add_img(src = wd_scatter_plot_path[2], width = 6, height = 3.8, style = "Style Caption + Centered")
+    # Further processing for the plot if needed
+  }
+  
+  doc <- doc %>%
+    body_add_par(paste0("Figure 2.1: Scatter plots for wind speeds and wind direction at ",mast_name), style = "Style Caption + Centered")%>%
+    body_bookmark("figure2_1")
